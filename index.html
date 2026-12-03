@@ -1,307 +1,648 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kisah Roro Jonggrang — Visual Novel</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
-        rel="stylesheet" />
-    <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kisah Roro Jonggrang — Visual Novel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
-    <audio id="bgm" src="assets/gamelan-ambience.mp3" loop preload="auto"></audio>
+  <audio id="bgm" src="assets/gamelan-ambience.mp3" loop preload="auto"></audio>
 
-    <button id="audio-toggle" class="audio-btn" type="button" aria-label="Toggle suara latar">
-        Suara: Off
-    </button>
+  <button id="audio-toggle" class="audio-btn" type="button" aria-label="Toggle suara latar">
+    Suara: Off
+  </button>
 
-    <main id="app">
-        <section id="title-screen" class="screen active">
-            <p class="eyebrow">Cerita Rakyat Jawa Tengah</p>
-            <h1>Roro Jonggrang</h1>
-            <p class="subtitle">Satu malam, seribu candi, dan pilihan yang mengubah sejarah.</p>
-            <button id="start-btn" class="primary-btn" type="button">Mulai Kisah</button>
-        </section>
+  <main id="app">
+    <section id="title-screen" class="screen active">
+      <p class="eyebrow">Cerita Rakyat Jawa Tengah</p>
+      <h1>Roro Jonggrang</h1>
+      <p class="subtitle">Satu malam, seribu candi, dan pilihan yang mengubah sejarah.</p>
 
-        <section id="stage-screen" class="screen">
-            <div id="scene-bg" class="scene-bg"></div>
-            <div class="scene-overlay"></div>
+      <div id="title-tracker" class="ending-tracker-box"></div>
 
-            <div id="choices-box" class="choices-box hidden"></div>
+      <button id="start-btn" class="primary-btn" type="button">Mulai Kisah</button>
+    </section>
 
-            <div class="dialog-panel">
-                <div id="speaker-name" class="speaker-name">Narator</div>
-                <p id="dialog-text" class="dialog-text"></p>
-                <div class="dialog-footer">
-                    <span id="candi-counter" class="candi-badge">Candi: 0 / 1000</span>
-                    <button id="next-btn" class="next-btn" type="button">Lanjut</button>
-                </div>
-            </div>
-        </section>
+    <section id="stage-screen" class="screen">
+      <div id="scene-bg" class="scene-bg"></div>
+      <div class="scene-overlay"></div>
 
-        <section id="ending-screen" class="screen">
-            <p class="eyebrow">Akhir Kisah</p>
-            <h2 id="ending-title"></h2>
-            <p id="ending-desc" class="ending-desc"></p>
-            <blockquote id="ending-moral" class="ending-moral"></blockquote>
-            <button id="restart-btn" class="primary-btn" type="button">Main Lagi</button>
-        </section>
-    </main>
+      <div id="choices-box" class="choices-box hidden"></div>
 
-    <script src="story.js"></script>
-    <script>
-        const titleScreen = document.getElementById("title-screen");
-        const stageScreen = document.getElementById("stage-screen");
-        const endingScreen = document.getElementById("ending-screen");
-        const sceneBg = document.getElementById("scene-bg");
-        const speakerName = document.getElementById("speaker-name");
-        const dialogText = document.getElementById("dialog-text");
-        const choicesBox = document.getElementById("choices-box");
-        const nextBtn = document.getElementById("next-btn");
-        const candiCounter = document.getElementById("candi-counter");
-        const startBtn = document.getElementById("start-btn");
-        const restartBtn = document.getElementById("restart-btn");
-        const audioBtn = document.getElementById("audio-toggle");
-        const bgm = document.getElementById("bgm");
+      <div class="dialog-panel">
+        <div class="dialog-top">
+          <div id="speaker-name" class="speaker-name">Narator</div>
+          <div class="dialog-controls">
+            <button id="narration-btn" class="mini-btn" type="button">Narasi: Off</button>
+            <button id="auto-btn" class="mini-btn" type="button">Auto: Off</button>
+            <button id="speed-btn" class="mini-btn" type="button">Kecepatan: Normal</button>
+            <button id="history-btn" class="mini-btn" type="button">Riwayat</button>
+          </div>
+        </div>
 
-        let currentSceneId = "intro";
-        let typewriterTimer = null;
-        let isTyping = false;
-        let fullText = "";
+        <p id="dialog-text" class="dialog-text"></p>
 
-        let audioCtx = null;
-        let chimeInterval = null;
-        let isSoundOn = false;
+        <div class="dialog-footer">
+          <div class="status-badges">
+            <span id="time-badge" class="time-badge">Waktu: Senja</span>
+            <span id="candi-counter" class="candi-badge">Candi: 0 / 1000</span>
+          </div>
+          <button id="next-btn" class="next-btn" type="button">Lanjut</button>
+        </div>
+      </div>
+    </section>
 
-        const slendroNotes = [261.63, 293.66, 329.63, 392.0, 440.0];
+    <section id="ending-screen" class="screen">
+      <p class="eyebrow">Akhir Kisah</p>
+      <h2 id="ending-title"></h2>
+      <p id="ending-desc" class="ending-desc"></p>
+      <blockquote id="ending-moral" class="ending-moral"></blockquote>
 
-        let beatStep = 0;
+      <div id="ending-tracker" class="ending-tracker-box"></div>
 
-        function playGong() {
-            if (!audioCtx) return;
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+      <button id="restart-btn" class="primary-btn" type="button">Main Lagi</button>
+    </section>
+  </main>
 
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(65.41, now); // Nada C2 rendah mirip gong
-            osc.frequency.exponentialRampToValueAtTime(58.27, now + 3.2);
+  <div id="history-modal" class="history-modal hidden" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="history-card">
+      <div class="history-header">
+        <h3 id="history-title">Riwayat Dialog</h3>
+        <button id="close-history-btn" class="mini-btn" type="button">Tutup</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
 
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.055, now + 0.12);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+  <script src="story.js"></script>
+  <script>
+    const STORAGE_KEY = "roro_jonggrang_unlocked_endings_v1";
 
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
+    const titleScreen = document.getElementById("title-screen");
+    const stageScreen = document.getElementById("stage-screen");
+    const endingScreen = document.getElementById("ending-screen");
+    const sceneBg = document.getElementById("scene-bg");
+    const speakerName = document.getElementById("speaker-name");
+    const dialogText = document.getElementById("dialog-text");
+    const choicesBox = document.getElementById("choices-box");
+    const nextBtn = document.getElementById("next-btn");
+    const candiCounter = document.getElementById("candi-counter");
+    const timeBadge = document.getElementById("time-badge");
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const audioBtn = document.getElementById("audio-toggle");
+    const narrationBtn = document.getElementById("narration-btn");
+    const autoBtn = document.getElementById("auto-btn");
+    const speedBtn = document.getElementById("speed-btn");
+    const historyBtn = document.getElementById("history-btn");
+    const closeHistoryBtn = document.getElementById("close-history-btn");
+    const historyModal = document.getElementById("history-modal");
+    const historyList = document.getElementById("history-list");
+    const titleTracker = document.getElementById("title-tracker");
+    const endingTracker = document.getElementById("ending-tracker");
+    const bgm = document.getElementById("bgm");
 
-            osc.start(now);
-            osc.stop(now + 3.5);
+    let currentSceneId = "intro";
+    let typewriterTimer = null;
+    let autoTimer = null;
+    let isTyping = false;
+    let isAutoOn = false;
+    let isFastSpeed = false;
+    let isNarrationOn = false;
+    let fullText = "";
+    let historyLog = [];
+    let lastTickAt = 0;
+
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let chimeInterval = null;
+    let isSoundOn = false;
+    let beatStep = 0;
+
+    const slendroNotes = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!noiseBuffer && audioCtx) {
+        const length = Math.floor(audioCtx.sampleRate * 0.05);
+        noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
         }
+      }
+      return audioCtx;
+    }
 
-        function playFallbackTone() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContextClass();
-            }
-            if (audioCtx.state === "suspended") {
-                audioCtx.resume();
-            }
+    function playSfx(type) {
+      if (!isSoundOn) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
 
-            const now = audioCtx.currentTime;
-            const freq = slendroNotes[Math.floor(Math.random() * slendroNotes.length)];
+      if (type === "choice") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === "ending_arca") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(196.0, now);
+        osc.frequency.exponentialRampToValueAtTime(98.0, now + 0.65);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.72);
+      } else if (type === "ending_good") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(392.0, now);
+        osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.45);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      } else {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(440.0, now);
+        gain.gain.setValueAtTime(0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+    }
 
-            // Nada utama (saron/bonang lembut)
-            const oscMain = audioCtx.createOscillator();
-            const gainMain = audioCtx.createGain();
-            oscMain.type = "triangle";
-            oscMain.frequency.setValueAtTime(freq, now);
+    function playTypeTick() {
+      if (!isSoundOn) return;
+      const nowMs = performance.now();
+      if (nowMs - lastTickAt < (isFastSpeed ? 36 : 26)) return;
+      lastTickAt = nowMs;
 
-            gainMain.gain.setValueAtTime(0.0001, now);
-            gainMain.gain.exponentialRampToValueAtTime(0.032, now + 0.04);
-            gainMain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
 
-            oscMain.connect(gainMain);
-            gainMain.connect(audioCtx.destination);
-            oscMain.start(now);
-            oscMain.stop(now + 1.55);
+      // Klik mekanis ketukan jarum/printer jadul
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = "square";
+      const startFreq = 880 + Math.random() * 360;
+      const endFreq = 150 + Math.random() * 65;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.026);
 
-            // Harmoni oktaf atas pelan
-            const oscHarm = audioCtx.createOscillator();
-            const gainHarm = audioCtx.createGain();
-            oscHarm.type = "sine";
-            oscHarm.frequency.setValueAtTime(freq * 2, now);
+      oscGain.gain.setValueAtTime(0.055, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.03);
 
-            gainHarm.gain.setValueAtTime(0.0001, now);
-            gainHarm.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
-            gainHarm.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+      // Desis singkat tekstur printer/kertas jadul
+      if (noiseBuffer) {
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
 
-            oscHarm.connect(gainHarm);
-            gainHarm.connect(audioCtx.destination);
-            oscHarm.start(now);
-            oscHarm.stop(now + 1.15);
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1750 + Math.random() * 950, now);
+        filter.Q.setValueAtTime(1.4, now);
 
-            beatStep += 1;
-            if (beatStep % 8 === 0) {
-                playGong();
-            }
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.065, now);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.026);
+      }
+    }
+
+    function playGong() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(65.41, now);
+      osc.frequency.exponentialRampToValueAtTime(58.27, now + 3.2);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 3.5);
+    }
+
+    function playFallbackTone() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const freq = slendroNotes[Math.floor(Math.random() * slendroNotes.length)];
+
+      const oscMain = ctx.createOscillator();
+      const gainMain = ctx.createGain();
+      oscMain.type = "triangle";
+      oscMain.frequency.setValueAtTime(freq, now);
+      gainMain.gain.setValueAtTime(0.0001, now);
+      gainMain.gain.exponentialRampToValueAtTime(0.025, now + 0.04);
+      gainMain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+      oscMain.connect(gainMain);
+      gainMain.connect(ctx.destination);
+      oscMain.start(now);
+      oscMain.stop(now + 1.55);
+
+      const oscHarm = ctx.createOscillator();
+      const gainHarm = ctx.createGain();
+      oscHarm.type = "sine";
+      oscHarm.frequency.setValueAtTime(freq * 2, now);
+      gainHarm.gain.setValueAtTime(0.0001, now);
+      gainHarm.gain.exponentialRampToValueAtTime(0.008, now + 0.05);
+      gainHarm.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+      oscHarm.connect(gainHarm);
+      gainHarm.connect(ctx.destination);
+      oscHarm.start(now);
+      oscHarm.stop(now + 1.15);
+
+      beatStep += 1;
+      if (beatStep % 8 === 0) {
+        playGong();
+      }
+    }
+
+    function startBacksound() {
+      isSoundOn = true;
+      audioBtn.textContent = "Suara: On";
+      ensureAudioContext();
+
+      bgm.play().catch(() => {
+        clearInterval(chimeInterval);
+        playFallbackTone();
+        chimeInterval = setInterval(playFallbackTone, 2400);
+      });
+    }
+
+    function stopBacksound() {
+      isSoundOn = false;
+      audioBtn.textContent = "Suara: Off";
+      bgm.pause();
+      clearInterval(chimeInterval);
+    }
+
+    function pickIndonesianVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("id")) || null;
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakScene(speaker, text) {
+      if (!isNarrationOn || !("speechSynthesis" in window)) return;
+      const idVoice = pickIndonesianVoice();
+      if (!idVoice) return;
+
+      stopSpeech();
+
+      const prefix = speaker && speaker !== "Narator" ? `${speaker} berkata: ` : "";
+      const utterance = new SpeechSynthesisUtterance(prefix + text);
+      utterance.voice = idVoice;
+      utterance.lang = idVoice.lang || "id-ID";
+      utterance.rate = isFastSpeed ? 1.15 : 0.98;
+      utterance.pitch = speaker === "Bandung Bondowoso" ? 0.85 : speaker === "Roro Jonggrang" ? 1.12 : 1.0;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function getUnlockedEndings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUnlockedEnding(endingKey) {
+      const current = getUnlockedEndings();
+      if (!current.includes(endingKey)) {
+        current.push(endingKey);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        } catch {}
+      }
+    }
+
+    function renderEndingTrackers() {
+      const unlocked = getUnlockedEndings();
+      const allKeys = Object.keys(storyData.endings);
+      const html = `
+        <div class="ending-tracker-title">Ending Terbuka: ${unlocked.length} / ${allKeys.length}</div>
+        <div class="ending-chips">
+          ${allKeys.map((key) => {
+            const isOpen = unlocked.includes(key);
+            const label = isOpen ? storyData.endings[key].title : "??? (Belum terbuka)";
+            return `<span class="ending-chip ${isOpen ? "unlocked" : ""}">${label}</span>`;
+          }).join("")}
+        </div>
+      `;
+      titleTracker.innerHTML = html;
+      endingTracker.innerHTML = html;
+    }
+
+    function recordHistory(speaker, text) {
+      const last = historyLog[historyLog.length - 1];
+      if (!last || last.text !== text) {
+        historyLog.push({ speaker, text });
+      }
+    }
+
+    function renderHistory() {
+      if (!historyLog.length) {
+        historyList.innerHTML = `<p class="history-line">Belum ada dialog yang tercatat.</p>`;
+        return;
+      }
+      historyList.innerHTML = historyLog
+        .map((item) => `
+          <div class="history-item">
+            <div class="history-speaker">${item.speaker}</div>
+            <div class="history-line">${item.text}</div>
+          </div>
+        `)
+        .join("");
+    }
+
+    function applyBackground(scene) {
+      const defaultFallback = "linear-gradient(to bottom, #24150d 0%, #140c07 100%)";
+      const fallbackStyle = scene.fallbackBg || defaultFallback;
+
+      if (!scene.bg) {
+        sceneBg.style.backgroundImage = fallbackStyle;
+        return;
+      }
+
+      const probe = new Image();
+      probe.onload = () => {
+        sceneBg.style.backgroundImage = `url('${scene.bg}')`;
+      };
+      probe.onerror = () => {
+        sceneBg.style.backgroundImage = fallbackStyle;
+      };
+      probe.src = scene.bg;
+    }
+
+    function showScreen(target) {
+      clearTimeout(autoTimer);
+      stopSpeech();
+      [titleScreen, stageScreen, endingScreen].forEach((el) => el.classList.remove("active"));
+      target.classList.add("active");
+    }
+
+    function scheduleAutoAdvance(scene) {
+      clearTimeout(autoTimer);
+      if (!isAutoOn || !stageScreen.classList.contains("active")) return;
+      if (scene && scene.choices && scene.choices.length) return;
+      if (!scene || !scene.nextScene) return;
+
+      autoTimer = setTimeout(() => {
+        loadScene(scene.nextScene);
+      }, 1800);
+    }
+
+    function typeWriter(text, onComplete) {
+      clearInterval(typewriterTimer);
+      clearTimeout(autoTimer);
+      fullText = text;
+      dialogText.textContent = "";
+      isTyping = true;
+      let index = 0;
+      const delay = isFastSpeed ? 10 : 26;
+
+      typewriterTimer = setInterval(() => {
+        const ch = text.charAt(index);
+        dialogText.textContent += ch;
+        if (ch && ch.trim() !== "") {
+          playTypeTick();
         }
-
-        function startBacksound() {
-            isSoundOn = true;
-            audioBtn.textContent = "Suara: On";
-
-            bgm.play().catch(() => {
-                clearInterval(chimeInterval);
-                playFallbackTone();
-                chimeInterval = setInterval(playFallbackTone, 2400);
-            });
+        index += 1;
+        if (index >= text.length) {
+          clearInterval(typewriterTimer);
+          isTyping = false;
+          if (onComplete) onComplete();
         }
+      }, delay);
+    }
 
-        function stopBacksound() {
-            isSoundOn = false;
-            audioBtn.textContent = "Suara: Off";
-            bgm.pause();
-            clearInterval(chimeInterval);
-        }
+    function renderChoices(choices = []) {
+      choicesBox.innerHTML = "";
+      if (!choices.length) {
+        choicesBox.classList.add("hidden");
+        nextBtn.classList.remove("hidden");
+        return;
+      }
 
-        function applyBackground(scene) {
-            const defaultFallback = "linear-gradient(to bottom, #24150d 0%, #140c07 100%)";
-            const fallbackStyle = scene.fallbackBg || defaultFallback;
+      nextBtn.classList.add("hidden");
+      choicesBox.classList.remove("hidden");
 
-            if (!scene.bg) {
-                sceneBg.style.backgroundImage = fallbackStyle;
-                return;
-            }
-
-            const probe = new Image();
-            probe.onload = () => {
-                sceneBg.style.backgroundImage = `url('${scene.bg}')`;
-            };
-            probe.onerror = () => {
-                sceneBg.style.backgroundImage = fallbackStyle;
-            };
-            probe.src = scene.bg;
-        }
-
-        function showScreen(target) {
-            [titleScreen, stageScreen, endingScreen].forEach((el) => el.classList.remove("active"));
-            target.classList.add("active");
-        }
-
-        function typeWriter(text, onComplete) {
-            clearInterval(typewriterTimer);
-            fullText = text;
-            dialogText.textContent = "";
-            isTyping = true;
-            let index = 0;
-
-            typewriterTimer = setInterval(() => {
-                dialogText.textContent += text.charAt(index);
-                index += 1;
-                if (index >= text.length) {
-                    clearInterval(typewriterTimer);
-                    isTyping = false;
-                    if (onComplete) onComplete();
-                }
-            }, 22);
-        }
-
-        function renderChoices(choices = []) {
-            choicesBox.innerHTML = "";
-            if (!choices.length) {
-                choicesBox.classList.add("hidden");
-                nextBtn.classList.remove("hidden");
-                return;
-            }
-
-            nextBtn.classList.add("hidden");
-            choicesBox.classList.remove("hidden");
-
-            choices.forEach((choice) => {
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "choice-btn";
-                btn.textContent = choice.text;
-                btn.addEventListener("click", () => {
-                    loadScene(choice.nextScene);
-                });
-                choicesBox.appendChild(btn);
-            });
-        }
-
-        function showEnding(endingKey) {
-            const ending = storyData.endings[endingKey];
-            document.getElementById("ending-title").textContent = ending.title;
-            document.getElementById("ending-desc").textContent = ending.description;
-            document.getElementById("ending-moral").textContent = ending.moral;
-            showScreen(endingScreen);
-        }
-
-        function loadScene(sceneId) {
-            if (sceneId.startsWith("ending_")) {
-                showEnding(sceneId);
-                return;
-            }
-
-            const scene = storyData.scenes[sceneId];
-            if (!scene) return;
-
-            currentSceneId = sceneId;
-            speakerName.textContent = scene.speaker;
-            candiCounter.textContent = `Candi: ${scene.candiCount ?? 0} / 1000`;
-            applyBackground(scene);
-
-            choicesBox.classList.add("hidden");
-            nextBtn.classList.add("hidden");
-
-            typeWriter(scene.text, () => {
-                renderChoices(scene.choices);
-            });
-        }
-
-        nextBtn.addEventListener("click", () => {
-            const scene = storyData.scenes[currentSceneId];
-            if (scene && scene.nextScene) {
-                loadScene(scene.nextScene);
-            }
+      choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = choice.text;
+        btn.addEventListener("click", () => {
+          playSfx("choice");
+          loadScene(choice.nextScene);
         });
+        choicesBox.appendChild(btn);
+      });
+    }
 
-        dialogText.addEventListener("click", () => {
-            if (isTyping) {
-                clearInterval(typewriterTimer);
-                dialogText.textContent = fullText;
-                isTyping = false;
-                const scene = storyData.scenes[currentSceneId];
-                renderChoices(scene.choices);
-            }
-        });
+    function showEnding(endingKey) {
+      const ending = storyData.endings[endingKey];
+      if (!ending) return;
 
-        startBtn.addEventListener("click", () => {
-            if (!isSoundOn) {
-                startBacksound();
-            }
-            showScreen(stageScreen);
-            loadScene("intro");
-        });
+      saveUnlockedEnding(endingKey);
+      renderEndingTrackers();
 
-        restartBtn.addEventListener("click", () => {
-            showScreen(stageScreen);
-            loadScene("intro");
-        });
+      if (endingKey === "ending_arca") {
+        playSfx("ending_arca");
+      } else {
+        playSfx("ending_good");
+      }
 
-        audioBtn.addEventListener("click", () => {
-            if (!isSoundOn) {
-                startBacksound();
-            } else {
-                stopBacksound();
-            }
-        });
-    </script>
+      document.getElementById("ending-title").textContent = ending.title;
+      document.getElementById("ending-desc").textContent = ending.description;
+      document.getElementById("ending-moral").textContent = ending.moral;
+      showScreen(endingScreen);
+    }
+
+    function loadScene(sceneId) {
+      if (sceneId.startsWith("ending_")) {
+        showEnding(sceneId);
+        return;
+      }
+
+      const scene = storyData.scenes[sceneId];
+      if (!scene) return;
+
+      currentSceneId = sceneId;
+      speakerName.textContent = scene.speaker;
+      candiCounter.textContent = `Candi: ${scene.candiCount ?? 0} / 1000`;
+      timeBadge.textContent = `Waktu: ${scene.timeLabel || "Malam"}`;
+      applyBackground(scene);
+      recordHistory(scene.speaker, scene.text);
+      speakScene(scene.speaker, scene.text);
+
+      choicesBox.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+
+      typeWriter(scene.text, () => {
+        renderChoices(scene.choices);
+        scheduleAutoAdvance(scene);
+      });
+    }
+
+    nextBtn.addEventListener("click", () => {
+      playSfx("click");
+      const scene = storyData.scenes[currentSceneId];
+      if (scene && scene.nextScene) {
+        loadScene(scene.nextScene);
+      }
+    });
+
+    dialogText.addEventListener("click", () => {
+      if (isTyping) {
+        clearInterval(typewriterTimer);
+        dialogText.textContent = fullText;
+        isTyping = false;
+        const scene = storyData.scenes[currentSceneId];
+        renderChoices(scene.choices);
+        scheduleAutoAdvance(scene);
+      }
+    });
+
+    narrationBtn.addEventListener("click", () => {
+      if (!isNarrationOn && !pickIndonesianVoice()) {
+        narrationBtn.textContent = "Narasi: Tdk Ada Suara ID";
+        setTimeout(() => {
+          if (!isNarrationOn) narrationBtn.textContent = "Narasi: Off";
+        }, 2000);
+        return;
+      }
+
+      isNarrationOn = !isNarrationOn;
+      narrationBtn.textContent = isNarrationOn ? "Narasi: On" : "Narasi: Off";
+      narrationBtn.classList.toggle("active", isNarrationOn);
+
+      if (isNarrationOn && stageScreen.classList.contains("active")) {
+        const scene = storyData.scenes[currentSceneId];
+        if (scene) speakScene(scene.speaker, scene.text);
+      } else {
+        stopSpeech();
+      }
+    });
+
+    autoBtn.addEventListener("click", () => {
+      isAutoOn = !isAutoOn;
+      autoBtn.textContent = isAutoOn ? "Auto: On" : "Auto: Off";
+      autoBtn.classList.toggle("active", isAutoOn);
+      if (isAutoOn && !isTyping) {
+        scheduleAutoAdvance(storyData.scenes[currentSceneId]);
+      } else {
+        clearTimeout(autoTimer);
+      }
+    });
+
+    speedBtn.addEventListener("click", () => {
+      isFastSpeed = !isFastSpeed;
+      speedBtn.textContent = isFastSpeed ? "Kecepatan: Cepat" : "Kecepatan: Normal";
+      speedBtn.classList.toggle("active", isFastSpeed);
+    });
+
+    historyBtn.addEventListener("click", () => {
+      clearTimeout(autoTimer);
+      stopSpeech();
+      renderHistory();
+      historyModal.classList.remove("hidden");
+    });
+
+    closeHistoryBtn.addEventListener("click", () => {
+      historyModal.classList.add("hidden");
+      if (isAutoOn && !isTyping) {
+        scheduleAutoAdvance(storyData.scenes[currentSceneId]);
+      }
+    });
+
+    startBtn.addEventListener("click", () => {
+      ensureAudioContext();
+      if (!isSoundOn) {
+        startBacksound();
+      }
+      playSfx("choice");
+      historyLog = [];
+      showScreen(stageScreen);
+      loadScene("intro");
+    });
+
+    restartBtn.addEventListener("click", () => {
+      ensureAudioContext();
+      playSfx("choice");
+      historyLog = [];
+      showScreen(stageScreen);
+      loadScene("intro");
+    });
+
+    audioBtn.addEventListener("click", () => {
+      ensureAudioContext();
+      if (!isSoundOn) {
+        startBacksound();
+      } else {
+        stopBacksound();
+      }
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickIndonesianVoice();
+      };
+    }
+
+    renderEndingTrackers();
+  </script>
 </body>
-
 </html>
